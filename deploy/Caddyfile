@@ -1,0 +1,19 @@
+# Caddy obtains and renews HTTPS certificates automatically.
+# The three domain names come from .env (APP_DOMAIN, API_DOMAIN, VISION_DOMAIN).
+
+{$APP_DOMAIN} {
+	encode gzip
+	reverse_proxy dashboard:80
+}
+
+# REST + WebSocket (Socket.IO). Caddy upgrades WebSockets automatically.
+{$API_DOMAIN} {
+	reverse_proxy controller:5001
+}
+
+# Live MJPEG streams: must NOT be compressed or buffered.
+{$VISION_DOMAIN} {
+	reverse_proxy vision:8000 {
+		flush_interval -1
+	}
+}

@@ -1,0 +1,4 @@
+{
+  "_comment": "Copy to lanes.json. Polygons use normalised x,y (0..1) of the frame. Only vehicles whose wheels (box bottom-centre) are inside the polygon are counted for that approach. Omit a lane to count the whole frame.",
+  "north": { "roi": [[0.30, 0.35], [0.75, 0.35], [0.95, 1.0], [0.10, 1.0]] }
+}

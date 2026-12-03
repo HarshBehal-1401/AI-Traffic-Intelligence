@@ -1,0 +1,7 @@
+# Copy to data.yaml and update paths to your labelled dataset.
+# YOLO detection layout: images/{train,val}, labels/{train,val}
+path: /absolute/path/to/ambulance_dataset
+train: images/train
+val: images/val
+names:
+  0: ambulance

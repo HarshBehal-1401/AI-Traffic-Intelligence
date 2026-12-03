@@ -1,0 +1,18 @@
+.env
+.env.local
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+backend/node/data/
+backend/python/runs/
+backend/python/lanes.json
+backend/python/datasets/ambulance/data.yaml
+backend/python/datasets/ambulance/images/
+backend/python/datasets/ambulance/labels/
+.DS_Store
+backend/python/data/
+backend/python/videos/
+traffic-system/public/traffic -2.mp4
+traffic-system/public/traffic -3.mp4

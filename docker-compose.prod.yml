@@ -1,0 +1,62 @@
+# Production-style hosting on ONE server with automatic HTTPS.
+#   cp .env.production.example .env   (fill it in)
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Only ports 80/443 are exposed; the services talk to each other on a private network.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+      VISION_DOMAIN: ${VISION_DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [dashboard, controller, vision]
+
+  controller:
+    build: ./backend/node
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      TRUST_PROXY: "true"
+      CORS_ORIGINS: https://${APP_DOMAIN}
+      VISION_URL: http://vision:8000
+    volumes: ["controller-data:/app/data"]
+    expose: ["5001"]
+
+  vision:
+    build: { context: ., dockerfile: backend/python/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_URL: http://controller:5001/detections
+      VEHICLE_MODEL_PATH: /app/backend/python/yolov8n.pt
+      CORS_ORIGINS: https://${APP_DOMAIN}
+    volumes:
+      - vision-data:/app/backend/python/data     # saved camera-feed choices
+      # To use your trained ambulance model, put it in ./models/ and add:
+      # - ./models:/models:ro      (and set AMBULANCE_MODEL_PATH=/models/best.pt in .env)
+      # To offer extra demo videos in the dashboard, add:
+      # - ./videos:/app/backend/python/videos:ro
+    expose: ["8000"]
+    depends_on: [controller]
+
+  dashboard:
+    build:
+      context: ./traffic-system
+      args:
+        VITE_API_URL: https://${API_DOMAIN}
+        VITE_VISION_URL: https://${VISION_DOMAIN}
+    restart: unless-stopped
+    expose: ["80"]
+
+volumes:
+  controller-data:
+  vision-data:
+  caddy-data:
+  caddy-config:
